@@ -1,10 +1,12 @@
-# Conector MCP para Autodesk Civil 3D
+# Civil 3D: conector con Claude
 
-Permite que Claude lea el dibujo abierto en Civil 3D: superficies, alineamientos, perfiles de terreno, redes de tubería y volúmenes.
+Permite que Claude lea **y modifique** el dibujo abierto en Autodesk Civil 3D: superficies, alineamientos, perfiles, redes de tubería, textos y volúmenes.
 
-*MCP server that lets Claude read the active Autodesk Civil 3D 2027 drawing over COM (surfaces, alignments, ground profiles, gravity pipe networks, cut/fill). Read-only. Tool names and output are in Spanish.*
+*MCP server that lets Claude read and edit the active Autodesk Civil 3D 2027 drawing over COM (surfaces, alignments, profiles, gravity pipe networks, text, cut/fill). Tool names and output are in Spanish.*
 
-**Solo lee: no modifica el dibujo.** Probado con Civil 3D 2027 y Python 3.12 en Windows 11.
+Probado con Civil 3D 2027 y Python 3.12 en Windows 11.
+
+> **Cuidado: puede cambiar y borrar cosas del dibujo que esté activo.** Pida primero un respaldo (`guardar_dibujo`), pruebe en una copia y revise el resultado antes de usarlo en obra. Cada cambio se deshace con Ctrl+Z.
 
 ## Instalación
 
@@ -17,6 +19,8 @@ Si mueve la carpeta, vuelva a abrir `INSTALAR.bat`.
 
 ## Herramientas
 
+### Para leer
+
 | Herramienta | Qué hace |
 |---|---|
 | `info_dibujo` | Resumen del dibujo activo |
@@ -28,10 +32,31 @@ Si mueve la carpeta, vuelva a abrir `INSTALAR.bat`.
 | `volumen_entre_superficies` | Corte y relleno por malla |
 | `exportar_excel` | Superficies, alineamientos y redes a un archivo .xlsx |
 
+### Para modificar
+
+| Herramienta | Qué hace |
+|---|---|
+| `guardar_dibujo` | Guarda y deja una copia de la versión anterior en `Respaldos` |
+| `deshacer` | Deshace el último paso |
+| `modificar_tubo` | Diámetro, cotas de batea y nombre |
+| `modificar_estructura` | Tapa, fondo y nombre de pozos, cajas y tragantes |
+| `catalogo_piezas` | Familias y tamaños disponibles en el dibujo |
+| `crear_estructura`, `crear_tubo` | Agregan piezas a una red; si la red no existe, la crean |
+| `eliminar_pieza` | Elimina un tubo o una estructura |
+| `crear_alineamiento` | Alineamiento recto entre puntos |
+| `crear_perfil` | Perfil de terreno y su vista |
+| `cotas_vista_perfil` | Cotas mínima y máxima de una vista de perfil |
+| `buscar_textos`, `cambiar_texto`, `crear_texto` | Rótulos y cuadros escritos a mano |
+| `crear_polilinea` | Dibuja una polilínea |
+| `ejecutar_comando` | Un comando de Civil 3D. No admite LISP, imprimir, cargar programas ni cambiar la seguridad |
+
 Para probar sin Claude: `.venv\Scripts\python.exe probar.py info_dibujo`
 
 ## Límites
 
+- Trabaja sobre el dibujo activo. Si cambia de dibujo, los cambios van al nuevo.
+- No modifica superficies, corredores ni secciones.
+- Los cuadros y rótulos escritos a mano no se actualizan solos al cambiar un tubo.
 - Los textos suponen que el dibujo está en metros.
 - El volumen es aproximado, por malla. Para cantidades de obra use el cálculo de Civil 3D.
 - Los mínimos de `red_tuberias` son valores de partida: ponga los de su norma.
@@ -40,7 +65,7 @@ Para probar sin Claude: `.venv\Scripts\python.exe probar.py info_dibujo`
 
 ## Complemento opcional
 
-`complemento/` tiene el código C# de tres comandos para lo que COM no permite. El conector no lo necesita, y **estos comandos sí modifican el dibujo**: trabaje con un respaldo.
+`complemento/` tiene el código C# de tres comandos para lo que COM no permite. El conector no lo necesita, y **dos de sus comandos modifican el dibujo**: trabaje con un respaldo.
 
 - `NAVIER_SA_LEER` y `NAVIER_SA_ESCRIBIR`: parámetros de subensamblajes.
 - `NAVIER_SV_ALTURA`: baja la cota mínima de vistas de sección.
