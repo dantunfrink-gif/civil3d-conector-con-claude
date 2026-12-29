@@ -1,0 +1,8 @@
+.venv/
+__pycache__/
+.mcp.json
+*.log
+*.xlsx
+*.dwg
+bin/
+obj/
